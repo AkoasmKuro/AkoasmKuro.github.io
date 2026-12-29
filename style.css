@@ -86,6 +86,12 @@ select{cursor:pointer;font-size:15px;max-width:100%}
 .row b{font-size:18px;font-weight:550}
 .row small{display:block}
 .row svg{color:var(--accent)}
+.library-group{min-width:0;overflow-wrap:anywhere}
+.library-group+.library-group{margin-top:36px;padding-top:26px;border-top:1px solid var(--line)}
+.library-group-title{margin:0 0 14px}
+.library-subgroup{margin:18px 0 0}
+.library-subgroup-title{margin:0 0 5px;font-size:22px;color:var(--accent)}
+h2.library-subgroup-title{font-size:26px}
 dialog{width:min(92%,680px);padding:0 23px 14px;margin:12vh auto;max-height:74dvh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 100px #001d2838}
 dialog::backdrop{background:#0b211f66;backdrop-filter:blur(5px)}
 dialog form{position:sticky;top:0;background:var(--panel);padding:20px 0;gap:16px;border-bottom:1px solid var(--line)}

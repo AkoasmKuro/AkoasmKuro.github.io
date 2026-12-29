@@ -167,6 +167,12 @@ def export(uid):
         ensure(all((u["target"] or u["skip_reason"]) and not u["review"] for u in entries), "原资料有未对应或待核实页")
     fields = ("uid","title","area","course","kind","chapter","topics","lang","published_on","revised_on")
     public = {k:meta[k] for k in fields if k in meta}
+    for key in ("library_group","library_section"):
+        if key in meta:
+            value = meta[key]
+            ensure(isinstance(value, str) and len(value.splitlines()) <= 1 and not any(c in value for c in "\r\n"),
+                   f"{key} 应为单行文本")
+            public[key] = value.strip()
     public["status"] = "published"
     staging = WORK / "export" / uid
     staging.mkdir(parents=True, exist_ok=True)

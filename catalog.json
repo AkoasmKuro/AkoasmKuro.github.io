@@ -9,6 +9,8 @@ layout: null
   "title": {{ item.title | jsonify }},
   "area": {{ item.area | jsonify }},
   "course": {{ item.course | jsonify }},
+  "library_group": {{ item.library_group | jsonify }},
+  "library_section": {{ item.library_section | jsonify }},
   "kind": {{ item.kind | jsonify }},
   "order": {{ item.chapter | default: 9999 | jsonify }},
   "tags": {{ item.topics | jsonify }},

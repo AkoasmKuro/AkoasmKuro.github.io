@@ -29,6 +29,11 @@ for p in (root/"_materials").rglob("*.md"):
             raise ValueError("Unknown publication status, type or collection")
         if not meta["title"].strip() or not meta["course"].strip() or meta["lang"] not in ("zh-CN","en"):
             raise ValueError("Missing title, course or language")
+        for key in ("library_group", "library_section"):
+            if key in meta:
+                value = meta[key]
+                if not isinstance(value, str) or value != value.strip() or any(c in value for c in "\r\n") or len(value.splitlines()) > 1:
+                    raise ValueError(f"{key} must be single-line text without surrounding whitespace")
         if date.fromisoformat(meta.get("revised_on",meta["published_on"]))<date.fromisoformat(meta["published_on"]):
             raise ValueError("Invalid dates")
         if not body.strip() and not meta.get("pdf"):

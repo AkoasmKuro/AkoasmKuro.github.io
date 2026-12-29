@@ -82,14 +82,40 @@ function count(list,kind){
   const n=list.filter(x=>x.kind===kind).length;
   return n+' '+kind+(n===1?'':'s');
 }
+function groupBy(list,keyFor){
+  const groups=new Map();
+  for(const item of list){
+    const key=keyFor(item);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(item);
+  }
+  return groups;
+}
+const labelSort=(a,b)=>a.localeCompare(b,'zh-CN',{numeric:true});
+const chapterSort=(a,b)=>a.order-b.order||labelSort(a.title,b.title);
+function libraryGroups(items){
+  const groups=groupBy(items,item=>item.library_group??item.course);
+  return [...groups.keys()].sort(labelSort).map(name=>{
+    const sections=groupBy(groups.get(name),item=>item.library_section??'');
+    const sectionHeading=name?'h3':'h2';
+    const content=[...sections.keys()].sort(labelSort).map(section=>{
+      const rows=sections.get(section).sort(chapterSort).map(row).join('');
+      if(!section)return rows;
+      return '<div class="library-subgroup"><'+sectionHeading+' class="library-subgroup-title">'+esc(section)+
+        '</'+sectionHeading+'>'+rows+'</div>';
+    }).join('');
+    const heading=name?'<h2 class="library-group-title">'+esc(name)+'</h2>':'';
+    return '<div class="library-group">'+heading+content+'</div>';
+  }).join('');
+}
 function browse(page,params){
-  const archive=page==='archive',onlySaved=page==='saved';
-  const sub=onlySaved?'Saved on this device':archive?'By publication year':'By course';
+  const archive=page==='archive',onlySaved=page==='saved',library=page==='library';
+  const sub=onlySaved?'Saved on this device':archive?'By publication year':'';
   const list=items.filter(x=>!onlySaved||saved.has(x.id));
   const options=(label,values)=>'<option value="">'+label+'</option>'+Object.entries(values).map(([key,value])=>'<option value="'+esc(key)+'">'+esc(value)+'</option>').join('');
   const years=[...new Set(list.map(x=>x.date.slice(0,4)))].sort().reverse();
   const yearOptions=years.map(y=>'<option>'+y+'</option>').join('');
-  main.innerHTML=`<section class="section"><small>${sub}</small><h1>${page[0].toUpperCase()+page.slice(1)}</h1>
+  main.innerHTML=`<section class="section">${sub?'<small>'+sub+'</small>':''}<h1>${page[0].toUpperCase()+page.slice(1)}</h1>
   <div class="filters">${searchField('filter','Search titles, topics or text')}
   <select id="area" aria-label="Collection">${options('All collections',areas)}</select>
   <select id="kind" aria-label="Material type">${options('All materials',kinds)}</select>
@@ -102,16 +128,17 @@ function browse(page,params){
     const result=match($('#filter').value,list.filter(x=>
       (!$('#area').value||x.area===$('#area').value)&&(!$('#kind').value||x.kind===$('#kind').value)&&
       (!archive||!$('#year').value||x.date.startsWith($('#year').value))));
-    const groups=new Map();
-    for(let x of result){
-      const key=archive?x.date.slice(0,4):x.course;
-      if(!groups.has(key))groups.set(key,[]);
-      groups.get(key).push(x);
+    let content;
+    if(library){
+      content=libraryGroups(result);
+    }else{
+      const groups=groupBy(result,x=>archive?x.date.slice(0,4):x.course);
+      const keys=[...groups.keys()].sort((a,b)=>archive?b.localeCompare(a):a.localeCompare(b,'zh-CN'));
+      content=keys.map(k=>'<div class="heading"><h2>'+esc(k)+'</h2></div>'+
+        groups.get(k).sort((a,b)=>archive?b.date.localeCompare(a.date):chapterSort(a,b))
+          .map(x=>row({...x,displayDate:archive?x.date:x.updated})).join('')).join('');
     }
-    const keys=[...groups.keys()].sort((a,b)=>archive?b.localeCompare(a):a.localeCompare(b,'zh-CN'));
-    $('#results').innerHTML=keys.map(k=>'<div class="heading"><h2>'+esc(k)+'</h2></div>'+
-      groups.get(k).sort((a,b)=>archive?b.date.localeCompare(a.date):chapterSort(a,b)).map(x=>row({...x,displayDate:archive?x.date:x.updated})).join('')).join('')||
-      (q.size?empty('No matching materials','Try another term or change the filters.'):
+    $('#results').innerHTML=content||(q.size?empty('No matching materials','Try another term or change the filters.'):
       onlySaved?empty('Nothing saved yet','Open a note or textbook and select Save.','save'):empty('No materials yet','Published notes and textbooks will appear here.'));
   }
   document.querySelectorAll('.filters input,.filters select').forEach(c=>{
@@ -119,7 +146,6 @@ function browse(page,params){
   });
   refresh();
 }
-const chapterSort=(a,b)=>a.order-b.order||a.title.localeCompare(b.title,'zh-CN',{numeric:true});
 function math(){
   const article=$('article');
   if(!article||!/(\$|\\\(|\\\[|math\/tex)/.test(article.innerHTML))return;
@@ -210,7 +236,7 @@ async function start(){
       for(const el of body.querySelectorAll('script[type^="math/tex"]')){
         const delim=el.type.includes('display')?'$$':'$';el.replaceWith(delim+el.textContent+delim);
       }
-      const index=[x.title,x.course,...(x.tags||[]),body.textContent].join(' ').toLowerCase();
+      const index=[x.title,x.course,x.library_group,x.library_section,...(x.tags||[]),body.textContent].join(' ').toLowerCase();
       return {...x,index,body:body.innerHTML};
     });
   }catch(e){loadError=true;console.error(e)}

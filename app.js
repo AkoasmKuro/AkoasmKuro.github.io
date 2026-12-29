@@ -51,7 +51,7 @@ function empty(title,detail,glyph='books'){
   return '<div class="empty">'+icon(glyph)+'<div><strong>'+title+'</strong><span>'+detail+'</span></div></div>';
 }
 function row(x){
-  return '<a class="row" href="#/read/'+x.id+'">'+icon(x.kind==='note'?'note':'books')+'<div><b lang="'+x.lang+'">'+esc(x.title)+'</b><small>'+esc(x.course)+' · '+kinds[x.kind]+'</small></div><time>'+esc(x.updated)+'</time>'+icon('arrow')+'</a>';
+  return '<a class="row" href="#/read/'+x.id+'">'+icon(x.kind==='note'?'note':'books')+'<div><b lang="'+x.lang+'">'+esc(x.title)+'</b><small>'+esc(x.course)+' · '+kinds[x.kind]+'</small></div><time>'+esc(x.displayDate??x.updated)+'</time>'+icon('arrow')+'</a>';
 }
 function home(){
   const recent=read('recent',''),resume=items.find(x=>x.id===recent);
@@ -110,7 +110,7 @@ function browse(page,params){
     }
     const keys=[...groups.keys()].sort((a,b)=>archive?b.localeCompare(a):a.localeCompare(b,'zh-CN'));
     $('#results').innerHTML=keys.map(k=>'<div class="heading"><h2>'+esc(k)+'</h2></div>'+
-      groups.get(k).sort((a,b)=>archive?b.date.localeCompare(a.date):chapterSort(a,b)).map(row).join('')).join('')||
+      groups.get(k).sort((a,b)=>archive?b.date.localeCompare(a.date):chapterSort(a,b)).map(x=>row({...x,displayDate:archive?x.date:x.updated})).join('')).join('')||
       (q.size?empty('No matching materials','Try another term or change the filters.'):
       onlySaved?empty('Nothing saved yet','Open a note or textbook and select Save.','save'):empty('No materials yet','Published notes and textbooks will appear here.'));
   }
@@ -141,6 +141,7 @@ function reader(id){
   main.innerHTML=`<section class="reader">
    <div class="heading"><a href="#/library?area=${x.area}">← ${areas[x.area]}</a><button id="save"></button></div>
    <h1 lang="${x.lang}">${esc(x.title)}</h1><small>${esc(x.course)} · ${kinds[x.kind]} · Updated ${esc(x.updated)}</small>
+   <div class="topics">${(x.tags||[]).map(t=>'<a href="#/library?filter='+encodeURIComponent(t)+'">'+esc(t)+'</a>').join('')}</div>
    <div class="paper"><aside><details open><summary>Contents</summary><div id="toc"></div></details></aside>
    <div class="body"><article lang="${x.lang}">${x.body}</article>
    ${x.pdf?'<p class="downloads"><a target="_blank" rel="noopener" href="'+esc(x.pdf)+'">Open PDF ↗</a> <a download href="'+esc(x.pdf)+'">Download PDF ↓</a></p><object type="application/pdf" aria-label="PDF preview" data="'+esc(x.pdf)+'">Use Open PDF to read this document.</object>':''}
@@ -154,15 +155,21 @@ function reader(id){
   button.onclick=()=>{if(saved.has(id))saved.delete(id);else saved.add(id);save('saved',[...saved]);update()};update();
   let headings=document.querySelectorAll('article h2,article h3');
   if(!headings.length){$('aside').hidden=true;$('.paper').classList.add('single')}
-  for(let h of headings){
+  for(let [index,h] of headings.entries()){
     const link=document.createElement('button');link.textContent=h.textContent;
-    link.className=h.tagName;link.onclick=()=>{if(innerWidth<800)$('details').open=false;h.scrollIntoView()};
+    link.className=h.tagName;link.onclick=()=>{
+      if(innerWidth<800)$('details').open=false;
+      history.replaceState(null,'','#/read/'+id+'?section='+(index+1));
+      h.scrollIntoView();
+    };
     $('#toc').append(link);
   }
   if(innerWidth<800)$('details').open=false;
   $('article').querySelectorAll('table').forEach(t=>{let wrap=document.createElement('div');wrap.className='table';t.before(wrap);wrap.append(t)});
   $('article').querySelectorAll('a[href^="#"]').forEach(a=>{a.onclick=e=>{let target=document.getElementById(decodeURIComponent(a.hash.slice(1)));if(target){e.preventDefault();target.scrollIntoView()}}});
   math();
+  const section=Number(new URLSearchParams(location.hash.split('?')[1]).get('section'));
+  if(section>0)headings[section-1]?.scrollIntoView();
 }
 function openSearch(){
   if(modal.open)return;
@@ -186,10 +193,11 @@ function route(){
   document.querySelectorAll('nav a').forEach(a=>{
     if(a.hash==='#/'+(page==='read'?'library':page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
   });
+  window.scrollTo(0,0);
   if(page==='read')reader(id);
   else if(['library','archive','saved'].includes(page))browse(page,new URLSearchParams(q));
   else home();
-  draw();window.scrollTo(0,0);
+  draw();
 }
 async function start(){
   route();

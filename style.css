@@ -106,6 +106,14 @@ article{font:18px/1.9 var(--serif);overflow-wrap:anywhere}
 article h2,article h3{margin:1.6em 0 .5em;scroll-margin-top:65px;font-weight:600;font-size:1.55em;line-height:1.4}
 article h3{font-size:1.2em}article>:first-child{margin-top:0}
 article p{margin:1em 0}article img{max-width:100%;height:auto}
+.topics{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.topics a{color:var(--accent);font-size:14px}.topics a:before{content:"#"}
+.topics a:hover{text-decoration:underline}
+article .theorem,article .definition,article .example{margin-block:1.5em;padding:14px 20px;border-left:3px solid var(--accent);background:var(--soft)}
+article .example{border-color:var(--rust);background:var(--panel)}
+article .definition{background:transparent;border:1px solid var(--line)}
+article figcaption{color:var(--sub);font:14px/1.6 var(--sans)}
+article .footnotes{font-size:.88em;border-top:1px solid var(--line)}
 article a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 article pre,article blockquote,article details{padding:14px 22px;background:var(--soft);margin:22px 0;border-left:3px solid var(--accent)}
 article pre,article .table,mjx-container[display=true]{overflow-x:auto;max-width:100%}

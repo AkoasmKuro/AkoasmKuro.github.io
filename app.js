@@ -93,18 +93,24 @@ function groupBy(list,keyFor){
 }
 const labelSort=(a,b)=>a.localeCompare(b,'zh-CN',{numeric:true});
 const chapterSort=(a,b)=>a.order-b.order||labelSort(a.title,b.title);
+function libraryHeading(tag,className,english,chinese){
+  const title=chinese?'<span lang="en">'+esc(english)+'</span><span lang="zh-CN" class="library-title-zh">'+esc(chinese)+'</span>':esc(english);
+  return '<'+tag+' class="'+className+'">'+title+'</'+tag+'>';
+}
 function libraryGroups(items){
   const groups=groupBy(items,item=>item.library_group??item.course);
   return [...groups.keys()].sort(labelSort).map(name=>{
     const sections=groupBy(groups.get(name),item=>item.library_section??'');
     const sectionHeading=name?'h3':'h2';
     const content=[...sections.keys()].sort(labelSort).map(section=>{
-      const rows=sections.get(section).sort(chapterSort).map(row).join('');
+      const entries=sections.get(section);
+      const rows=entries.sort(chapterSort).map(row).join('');
       if(!section)return rows;
-      return '<div class="library-subgroup"><'+sectionHeading+' class="library-subgroup-title">'+esc(section)+
-        '</'+sectionHeading+'>'+rows+'</div>';
+      const translation=entries.find(item=>item.library_section_zh)?.library_section_zh;
+      return '<div class="library-subgroup">'+libraryHeading(sectionHeading,'library-subgroup-title',section,translation)+rows+'</div>';
     }).join('');
-    const heading=name?'<h2 class="library-group-title">'+esc(name)+'</h2>':'';
+    const translation=groups.get(name).find(item=>item.library_group_zh)?.library_group_zh;
+    const heading=name?libraryHeading('h2','library-group-title',name,translation):'';
     return '<div class="library-group">'+heading+content+'</div>';
   }).join('');
 }
@@ -236,7 +242,8 @@ async function start(){
       for(const el of body.querySelectorAll('script[type^="math/tex"]')){
         const delim=el.type.includes('display')?'$$':'$';el.replaceWith(delim+el.textContent+delim);
       }
-      const index=[x.title,x.course,x.library_group,x.library_section,...(x.tags||[]),body.textContent].join(' ').toLowerCase();
+      const index=[x.title,x.course,x.library_group,x.library_group_zh,x.library_section,x.library_section_zh,
+        ...(x.tags||[]),body.textContent].join(' ').toLowerCase();
       return {...x,index,body:body.innerHTML};
     });
   }catch(e){loadError=true;console.error(e)}

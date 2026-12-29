@@ -29,7 +29,7 @@ for p in (root/"_materials").rglob("*.md"):
             raise ValueError("Unknown publication status, type or collection")
         if not meta["title"].strip() or not meta["course"].strip() or meta["lang"] not in ("zh-CN","en"):
             raise ValueError("Missing title, course or language")
-        for key in ("library_group", "library_section"):
+        for key in ("library_group", "library_group_zh", "library_section", "library_section_zh"):
             if key in meta:
                 value = meta[key]
                 if not isinstance(value, str) or value != value.strip() or any(c in value for c in "\r\n") or len(value.splitlines()) > 1:

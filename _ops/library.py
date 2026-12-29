@@ -167,7 +167,7 @@ def export(uid):
         ensure(all((u["target"] or u["skip_reason"]) and not u["review"] for u in entries), "原资料有未对应或待核实页")
     fields = ("uid","title","area","course","kind","chapter","topics","lang","published_on","revised_on")
     public = {k:meta[k] for k in fields if k in meta}
-    for key in ("library_group","library_section"):
+    for key in ("library_group","library_group_zh","library_section","library_section_zh"):
         if key in meta:
             value = meta[key]
             ensure(isinstance(value, str) and len(value.splitlines()) <= 1 and not any(c in value for c in "\r\n"),

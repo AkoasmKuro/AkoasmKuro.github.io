@@ -93,27 +93,44 @@ function groupBy(list,keyFor){
 }
 const labelSort=(a,b)=>a.localeCompare(b,'zh-CN',{numeric:true});
 const chapterSort=(a,b)=>a.order-b.order||labelSort(a.title,b.title);
-function libraryHeading(tag,className,english,chinese){
-  const title=chinese?'<span lang="en">'+esc(english)+'</span><span lang="zh-CN" class="library-title-zh">'+esc(chinese)+'</span>':esc(english);
-  return '<'+tag+' class="'+className+'">'+title+'</'+tag+'>';
+function libraryDisclosure(className, titleClass, english, chinese, content){
+  const title=chinese
+    ? '<span lang="en">'+esc(english)+'</span>'+
+      '<span lang="zh-CN" class="library-title-zh">'+esc(chinese)+'</span>'
+    : esc(english);
+
+  return '<details class="'+className+'">'+
+    '<summary class="'+titleClass+'"><span class="library-label">'+title+'</span></summary>'+
+    content+'</details>';
 }
+
 function libraryGroups(items){
   const groups=groupBy(items,item=>item.library_group??item.course);
+
   return [...groups.keys()].sort(labelSort).map(name=>{
-    const sections=groupBy(groups.get(name),item=>item.library_section??'');
-    const sectionHeading=name?'h3':'h2';
+    const group=groups.get(name);
+    const sections=groupBy(group,item=>item.library_section??'');
+
     const content=[...sections.keys()].sort(labelSort).map(section=>{
       const entries=sections.get(section);
       const rows=entries.sort(chapterSort).map(row).join('');
       if(!section)return rows;
-      const translation=entries.find(item=>item.library_section_zh)?.library_section_zh;
-      return '<div class="library-subgroup">'+libraryHeading(sectionHeading,'library-subgroup-title',section,translation)+rows+'</div>';
+
+      const chinese=entries.find(item=>item.library_section_zh)?.library_section_zh;
+      return libraryDisclosure(
+        'library-subgroup','library-subgroup-title',section,chinese,rows
+      );
     }).join('');
-    const translation=groups.get(name).find(item=>item.library_group_zh)?.library_group_zh;
-    const heading=name?libraryHeading('h2','library-group-title',name,translation):'';
-    return '<div class="library-group">'+heading+content+'</div>';
+
+    if(!name)return '<div class="library-group">'+content+'</div>';
+
+    const chinese=group.find(item=>item.library_group_zh)?.library_group_zh;
+    return libraryDisclosure(
+      'library-group','library-group-title',name,chinese,content
+    );
   }).join('');
 }
+
 function browse(page,params){
   const archive=page==='archive',onlySaved=page==='saved',library=page==='library';
   const sub=onlySaved?'Saved on this device':archive?'By publication year':'';

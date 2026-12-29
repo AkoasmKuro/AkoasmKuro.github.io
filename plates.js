@@ -50,7 +50,7 @@ const Plates = (() => {
       let a=x*cos(angle)-y*sin(angle),b=x*sin(angle)+y*cos(angle);
       return [a,b*cos(tilt)+z*sin(tilt),z*cos(tilt)-b*sin(tilt)];
     }
-    const rows=240,cols=40,grid=[],faces=[];
+    const rows=120,cols=24,grid=[],faces=[];
     for(let i=0;i<=rows;i++){
       const t=i*tau/rows,center=curve(t);
       const tangent=normalize(curve(t+.001).map((v,k)=>v-center[k]));

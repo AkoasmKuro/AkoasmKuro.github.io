@@ -1,0 +1,22 @@
+title: Akoasm’s Notebook
+url: https://akoasmkuro.github.io
+markdown: kramdown
+kramdown:
+  math_engine: mathjax
+  input: GFM
+  auto_ids: true
+collections:
+  materials:
+    output: false
+exclude:
+  - README.md
+  - AGENTS.md
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - workspace
+  - tools
+  - tests
+  - "*.py"
+  - "*.cjs"

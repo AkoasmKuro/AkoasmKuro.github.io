@@ -19,6 +19,7 @@ layout: null
   "date": {{ item.published_on | date: "%Y-%m-%d" | jsonify }},
   "updated": {{ item.revised_on | default: item.published_on | date: "%Y-%m-%d" | jsonify }},
   "pdf": {{ item.pdf | jsonify }},
+  "reader_pdf": {{ item.reader_pdf | jsonify }},
   "lang": {{ item.lang | default: "zh-CN" | jsonify }},
   "body": {{ item.content | markdownify | jsonify }}
 }{% unless forloop.last %},{% endunless %}

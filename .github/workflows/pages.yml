@@ -29,6 +29,8 @@ jobs:
           destination: ./_site
       - name: Install original PDFs and PDF.js viewer
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y qpdf
           cp -R _site "$RUNNER_TEMP/site"
           python3 _ops/install_release_pdfs.py "$RUNNER_TEMP/site"
           curl --fail --location --retry 3 --output "$RUNNER_TEMP/pdfjs.zip" https://github.com/mozilla/pdf.js/releases/download/v5.4.624/pdfjs-5.4.624-legacy-dist.zip

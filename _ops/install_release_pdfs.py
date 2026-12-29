@@ -2,7 +2,6 @@
 import hashlib
 import json
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -24,5 +23,3 @@ for entry in manifest['assets']:
     with destination.open('rb') as pdf:
         if hashlib.file_digest(pdf, 'sha256').hexdigest() != digest:
             raise ValueError(f'Release PDF digest mismatch: {destination.name}')
-    if entry.get('linearize'):
-        subprocess.run(['qpdf', '--linearize', str(destination), str(destination.parent / 'reader.pdf')], check=True)

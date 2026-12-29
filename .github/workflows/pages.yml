@@ -1,0 +1,38 @@
+name: Deploy website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Install original PDFs and PDF.js viewer
+        run: |
+          python3 _ops/install_release_pdfs.py _site
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/pdfjs.zip" https://github.com/mozilla/pdf.js/releases/download/v5.4.624/pdfjs-5.4.624-legacy-dist.zip
+          unzip -q "$RUNNER_TEMP/pdfjs.zip" -d _site/pdf-viewer
+          test -f _site/pdf-viewer/web/viewer.html
+      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/deploy-pages@v4
+        id: deploy

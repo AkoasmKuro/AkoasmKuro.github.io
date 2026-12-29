@@ -130,7 +130,7 @@ article code{font-size:.88em}
 table{border-collapse:collapse;min-width:100%;font:16px/1.7 var(--sans)}
 th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left}
 th{background:var(--soft)}
-object{width:100%;height:75vh;border:1px solid var(--line)}
+.pdf-reader{display:block;width:100%;height:78dvh;border:1px solid var(--line)}
 .downloads,.neighbors{margin:30px 0;display:flex;gap:20px}.neighbors{border-top:1px solid var(--line);padding-top:20px;overflow-wrap:anywhere}.neighbors a:last-child{text-align:right}
 @media(min-width:801px) and (max-width:1170px){.electives h3{max-width:62%}}
 @media(max-width:1000px){

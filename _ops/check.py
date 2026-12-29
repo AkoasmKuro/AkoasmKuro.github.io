@@ -7,6 +7,14 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 seen = set()
 referenced = set()
+release_manifest = root / "_ops/release-pdfs.json"
+release_pdfs = set()
+if release_manifest.is_file():
+    for entry in json.loads(release_manifest.read_text("utf-8-sig"))["assets"]:
+        link = entry["pdf"]
+        if not re.fullmatch(r"/media/[a-z0-9-]+/[^/]+\.pdf", link) or not re.fullmatch(r"[a-f0-9]{64}", entry["sha256"]):
+            raise SystemExit(f"Invalid Release PDF entry: {link}")
+        release_pdfs.add(link)
 for name in ("index.html","app.js","style.css","mark.svg","plates.js","catalog.json","_config.yml","404.html"):
     if not (root/name).is_file():
         raise SystemExit(f"Missing website component: {name}")
@@ -39,7 +47,7 @@ for p in (root/"_materials").rglob("*.md"):
         if not body.strip() and not meta.get("pdf"):
             raise ValueError("Empty material")
         assets=re.findall(r"!\[[^\]]*\]\(([^)]+)\)",body)
-        if meta.get("pdf"):
+        if meta.get("pdf") and meta["pdf"] not in release_pdfs:
             assets.append(meta["pdf"])
         for link in assets:
             if not re.fullmatch(r"/media/"+uid+r"/[a-f0-9]{16}\.(pdf|webp)",link):

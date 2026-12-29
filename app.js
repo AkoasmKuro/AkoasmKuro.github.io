@@ -176,7 +176,7 @@ function reader(id){
    <div class="topics">${(x.tags||[]).map(t=>'<a href="#/library?filter='+encodeURIComponent(t)+'">'+esc(t)+'</a>').join('')}</div>
    <div class="paper"><aside><details open><summary>Contents</summary><div id="toc"></div></details></aside>
    <div class="body"><article lang="${x.lang}">${x.body}</article>
-   ${x.pdf?'<p class="downloads"><a target="_blank" rel="noopener" href="'+esc(x.pdf)+'">Open PDF ↗</a> <a download href="'+esc(x.pdf)+'">Download PDF ↓</a></p><object type="application/pdf" aria-label="PDF preview" data="'+esc(x.pdf)+'">Use Open PDF to read this document.</object>':''}
+   ${x.pdf?'<iframe class="pdf-reader" title="PDF reader" src="/pdf-viewer/web/viewer.html?file='+encodeURIComponent(x.pdf)+'"></iframe><p class="downloads"><a download href="'+esc(x.pdf)+'">Download PDF ↓</a></p>':''}
    <div class="neighbors">${neighbor(siblings[n-1],'← Previous')}${neighbor(siblings[n+1],'Next →')}</div>
    </div></div></section>`;
   const button=$('#save');

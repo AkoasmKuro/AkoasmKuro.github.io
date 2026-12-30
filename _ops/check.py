@@ -3,6 +3,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import unquote
 
 root = Path(__file__).resolve().parents[1]
 seen = set()
@@ -50,7 +51,8 @@ for p in (root/"_materials").rglob("*.md"):
         if meta.get("pdf") and meta["pdf"] not in release_pdfs:
             assets.append(meta["pdf"])
         for link in assets:
-            if not re.fullmatch(r"/media/"+uid+r"/[a-f0-9]{16}\.(pdf|webp)",link):
+            link = unquote(link)
+            if not re.fullmatch(r"/media/"+uid+r"/(?:[a-f0-9]{16}\.webp|[A-Za-z0-9][A-Za-z0-9 _-]*\.pdf)",link):
                 raise ValueError("Invalid asset path: "+link)
             asset=root/link.lstrip("/")
             if not asset.is_file() or asset.is_symlink():

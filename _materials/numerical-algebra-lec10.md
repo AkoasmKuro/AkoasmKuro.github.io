@@ -1,6 +1,6 @@
 ---
 uid: "numerical-algebra-lec10"
-title: "第十讲 Jacobi 迭代法、Gauss--Seidel 迭代及松弛迭代"
+title: "第十讲 Jacobi 迭代法、Gauss-Seidel 迭代及松弛迭代"
 area: "math"
 course: "数值代数"
 kind: "note"

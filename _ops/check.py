@@ -52,7 +52,7 @@ for p in (root/"_materials").rglob("*.md"):
             assets.append(meta["pdf"])
         for link in assets:
             link = unquote(link)
-            if not re.fullmatch(r"/media/"+uid+r"/(?:[a-f0-9]{16}\.webp|[A-Za-z0-9][A-Za-z0-9 _-]*\.pdf)",link):
+            if not re.fullmatch(r"/media/"+uid+r"/(?:[a-f0-9]{16}\.webp|[A-Za-z0-9][A-Za-z0-9 ,_-]*\.pdf)",link):
                 raise ValueError("Invalid asset path: "+link)
             asset=root/link.lstrip("/")
             if not asset.is_file() or asset.is_symlink():

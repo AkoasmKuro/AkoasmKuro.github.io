@@ -185,7 +185,7 @@ def export(uid):
         with pdf.open("rb") as stream:
             ensure(stream.read(5)==b"%PDF-", "附件不是 PDF")
         filename = meta.get("pdf_filename", f"{digest(pdf)[:16]}.pdf")
-        ensure(isinstance(filename, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _-]*\.pdf", filename), "PDF 文件名格式无效")
+        ensure(isinstance(filename, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ,_-]*\.pdf", filename), "PDF 文件名格式无效")
         name = f"media/{uid}/{filename}"
         (staging / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(pdf, staging / name)

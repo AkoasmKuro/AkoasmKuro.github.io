@@ -15,6 +15,11 @@
       "pdf": "/media/math-analysis-problems-pei/%E6%95%B0%E5%AD%A6%E5%88%86%E6%9E%90%E4%B8%AD%E7%9A%84%E5%85%B8%E5%9E%8B%E9%97%AE%E9%A2%98%E4%B8%8E%E6%96%B9%E6%B3%95%20%28%E7%AC%AC3%E7%89%88%29%20%5B%E8%A3%B4%E7%A4%BC%E6%96%87%5D.pdf",
       "asset": "math-analysis-problems-pei.pdf",
       "sha256": "1a95016b924f64adface8155cb827616a0810f47f9149ee91661ae027c98359e"
+    },
+    {
+      "pdf": "/media/math-analysis-problems-pei/math-analysis-problems-pei-reading-copy.pdf",
+      "asset": "math-analysis-problems-pei-reading-copy.pdf",
+      "sha256": "5d141a00d1b410fd6fcf48b0c0186f67c16c4a04fd1fc36b3cd2e1b4f5f37542"
     }
   ]
 }

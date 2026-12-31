@@ -20,6 +20,11 @@
       "pdf": "/media/math-analysis-problems-pei/math-analysis-problems-pei-reading-copy.pdf",
       "asset": "math-analysis-problems-pei-reading-copy.pdf",
       "sha256": "5d141a00d1b410fd6fcf48b0c0186f67c16c4a04fd1fc36b3cd2e1b4f5f37542"
+    },
+    {
+  "pdf": "/media/numerical-algebra-textbook/Numerical-Linear-Algebra-Second-Edition.pdf",
+  "asset": "Numerical-Linear-Algebra-Second-Edition.pdf",
+  "sha256": "0d6eddf81f0219f0d974fabe848f721db4a56d96abe721ffc6fb6ddc46118e58"
     }
   ]
 }
